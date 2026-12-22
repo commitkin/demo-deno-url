@@ -1,0 +1,91 @@
+Separate local replay | Deno publish against rust-url #1141
+denoland/deno 15e499e04b45014f510f71b164ebbdacf6063f45 | original workspace
+servo/rust-url 51f71580e2d8a58eb98b53fdb139dfffa13571bf -> 25137be1fc1d35cc8ea7d43fc0a02166b023a483
+Apple silicon macOS | Rust and Cargo 1.100.1 | V8 150.4.0 | deno_semver 0.10.1
+cargo test --frozen --config <side-patch.toml> -p deno --lib tools::publish::unfurl::tests::test_unfurl_types_package -- --exact
+
+Each patch pointed to a freshly unpacked url 2.5.8 crate in place of 2.5.7.
+The lock was reset between attempts. Unrelated Cargo outputs were reused.
+Parent, candidate and control shared the selected lock SHA-256
+f4a3d5dffb340ddee6509078b3e7a493c6b5f2a39b506573d6cc157e568692f2
+The parent and candidate archives match their hosted counterparts.
+The control keeps the candidate changes except for the caret in the path
+encoding set. Userinfo still encodes it. Deno source and tests are unchanged.
+No downstream fix applied. The following diff compares extracted files.
+
+--- candidate/url-2.5.8/src/parser.rs
++++ control/url-2.5.8/src/parser.rs
+@@ -24,7 +24,7 @@
+ const SPECIAL_QUERY: &AsciiSet = &QUERY.add(b'\'');
+ 
+ /// https://url.spec.whatwg.org/#path-percent-encode-set
+-const PATH: &AsciiSet = &QUERY.add(b'?').add(b'^').add(b'`').add(b'{').add(b'}');
++const PATH: &AsciiSet = &QUERY.add(b'?').add(b'`').add(b'{').add(b'}');
+ 
+ /// https://url.spec.whatwg.org/#userinfo-percent-encode-set
+ pub(crate) const USERINFO: &AsciiSet = &PATH
+@@ -36,6 +36,7 @@
+     .add(b'[')
+     .add(b'\\')
+     .add(b']')
++    .add(b'^')
+     .add(b'|');
+ 
+ pub(crate) const PATH_SEGMENT: &AsciiSet = &PATH.add(b'/').add(b'%');
+
+Local libtest excerpts in order. Compilation and repeated diagnostics omitted.
+
+Parent
+Crate SHA-256 2218c0aa2f38a70682c1fbb5eb2b3d8cff9a26219a2c5a1c7b1b9f62bef020f5
+running 1 test
+test tools::publish::unfurl::tests::test_unfurl_types_package ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.02s
+
+Candidate
+Crate SHA-256 eb2625999e6886e698d5207ea650a1fbad6fa05fc079fc2091953a92d9860e22
+running 1 test
+test tools::publish::unfurl::tests::test_unfurl_types_package ... FAILED
+<import { helper } from "npm:package@%5E1.2.3/subpath";
+>/* @ts-types="npm:@types/package@^1/subpath" */ import { helper } from "npm:package@^1.2.3/subpath";
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.05s
+
+Candidate repeat
+Crate SHA-256 eb2625999e6886e698d5207ea650a1fbad6fa05fc079fc2091953a92d9860e22
+running 1 test
+test tools::publish::unfurl::tests::test_unfurl_types_package ... FAILED
+<import { helper } from "npm:package@%5E1.2.3/subpath";
+>/* @ts-types="npm:@types/package@^1/subpath" */ import { helper } from "npm:package@^1.2.3/subpath";
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.06s
+
+Candidate with caret-only revert
+Crate SHA-256 5723f4a212db2d11b4725961427179d88a69fce3f43738b05ca5923ece29a43f
+running 1 test
+test tools::publish::unfurl::tests::test_unfurl_types_package ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.02s
+
+License for the rust-url parser excerpt (servo/rust-url, LICENSE-MIT)
+Copyright (c) 2013-2025 The rust-url developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.

@@ -1,0 +1,61 @@
+Commitkin historical replay | rust-url #1141 and Deno publish
+https://github.com/commitkin/demo-rust-url/pull/1/checks?check_run_id=157247936923
+https://github.com/commitkin/demo-deno-url/actions/runs/50938379563
+App 2043789 | completed / failure | regression / candidate_failed
+Completed 2026-12-22 01:05:22 UTC. Workflow attempt 1 reported the result successfully.
+
+servo/rust-url 51f71580e2d8a58eb98b53fdb139dfffa13571bf -> 25137be1fc1d35cc8ea7d43fc0a02166b023a483
+Demo base     79c86e0baeb0af59332c71f9973abe26da5dd2b5
+Demo PR head  4ad7ed0363055a9cc6e88c88da8746a7e9a5ca3b
+Proposed merge 97ba58dcd70e83dd85e5c707857f7692c60b85fa
+Merge and head tree e219af5cea215799efccd8aaf2ac06a23c1b62f9
+denoland/deno 15e499e04b45014f510f71b164ebbdacf6063f45 (parent of Deno #37250)
+Demo consumer dd38b29e0a42e870fd61fb8c3a57c4ec05e3a79a
+Original cli/tools/publish/unfurl.rs moved unchanged under consumer/tools/publish/
+Test source SHA-256 42166f184d5afbcc44508cb67bbbc1be82576a663085206769b9d61cf576454d
+See DEMO.md in each snapshot for packaging and workspace changes.
+
+Linux amd64 | Rust 1.100.1 | V8 150.4.0 | deno_semver 0.10.1
+Commitkin runner SHA-256 a7deea52627899024e573643b0659e7709d8ed3becd849329bf29571a0d6df70
+Command in consumer/
+cargo test --lib tools::publish::unfurl::tests::test_unfurl_types_package -- --exact
+
+Selected Cargo and runner records, in order. Timestamps, build chatter and
+terminal colors omitted. The candidate failure is decoded from the results JSON.
+Each side replaced the locked registry url with its packaged crate.
+The runner checks linkage to the selected crate before accepting test results.
+
+Base | 1 passed, 0 failed
+Adding url v2.5.8 (/tmp/commitkin-crate)
+Removing url v2.5.7
+COMMITKIN_PACKAGE {"artifact": "2218c0aa2f38a70682c1fbb5eb2b3d8cff9a26219a2c5a1c7b1b9f62bef020f5", "installed": "2218c0aa2f38a70682c1fbb5eb2b3d8cff9a26219a2c5a1c7b1b9f62bef020f5", "dependencies": "796b138d009ce9908675144f7e9933dc010963e1e6bc7ec461375fcdeb4fa7ce", "selected_version": "2.5.8"}
+COMMITKIN_RESULTS {"passed": 1, "failures": []}
+
+Proposed merge | 0 passed, 1 failed
+Adding url v2.5.8 (/tmp/commitkin-crate)
+Removing url v2.5.7
+COMMITKIN_PACKAGE {"artifact": "eb2625999e6886e698d5207ea650a1fbad6fa05fc079fc2091953a92d9860e22", "installed": "eb2625999e6886e698d5207ea650a1fbad6fa05fc079fc2091953a92d9860e22", "dependencies": "796b138d009ce9908675144f7e9933dc010963e1e6bc7ec461375fcdeb4fa7ce", "selected_version": "2.5.8"}
+Failure SHA-256 before removing colors 760a4c71738567d40240cce5a5fb4a6d28c68e9002e3b9451e9732c19f4794d0
+deno::tools::publish::unfurl::tests::test_unfurl_types_package · thread 'tools::publish::unfurl::tests::test_unfurl_types_package' panicked at tools/publish/unfurl.rs:1609:7:
+assertion failed: `(left == right)`
+
+Diff < left / right > :
+ /* @ts-types="npm:@types/package@^1" */ import { data } from "npm:package@^1.2.3"; /* @ts-types="npm:@types/package@^1" */ import { a } from "npm:package@^1.2.3";
+<import { helper } from "npm:package@%5E1.2.3/subpath";
+<import { unsafe } from "npm:package@%5E1.2.3/sub*/path";
+>/* @ts-types="npm:@types/package@^1/subpath" */ import { helper } from "npm:package@^1.2.3/subpath";
+>import { unsafe } from "npm:package@^1.2.3/sub*/path";
+ // @ts-types="npm:@types/package@^1.0"
+ import { other } from "npm:package@^1.2.3";
+ export { a, data, helper, other, unsafe };
+ /* @ts-types="npm:@types/package@^1" */ export { b } from "npm:package@^1.2.3"; /* @ts-types="npm:@types/package@^1" */ export { c } from "npm:package@^1.2.3";
+ /* @ts-types="npm:@types/package@^1" */ import type { d } from "npm:package@^1.2.3"; /* @ts-types="npm:@types/package@^1" */ import type { e } from "npm:package@^1.2.3";
+ import type { f } from "npm:@types/package@^1";
+ export { d, e, f };
+
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+One hosted invocation per side. No hosted retry. The separate local control
+and two local candidate builds are recorded in candidate-with-revert.log.
