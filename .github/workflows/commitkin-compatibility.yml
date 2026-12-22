@@ -47,7 +47,7 @@ jobs:
       COMMITKIN_RUBYGEMS_POSTGRES: ""
       COMMITKIN_RUBYGEMS_SETUP: ""
       COMMITKIN_RUBYGEMS_BUILD_SETUP: ""
-      COMMITKIN_BINARY_SHA256: 303a24a9cbad059e01d9125a49a9f2644bd1ac4c9e514043e05c713323fd8737
+      COMMITKIN_BINARY_SHA256: a7deea52627899024e573643b0659e7709d8ed3becd849329bf29571a0d6df70
     steps:
       - name: Prepare the Deno toolchain and checksummed V8 files
         shell: bash
